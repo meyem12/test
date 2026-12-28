@@ -1,0 +1,179 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname IC_CLNXT "." ;
+NOTE: Libref IC_CLNXT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_349ae069721642d89ce43071eaaee419
+3          libname STATELOB "." ;
+NOTE: Libref STATELOB refers to the same physical library as IC_CLNXT.
+NOTE: Libref STATELOB was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_349ae069721642d89ce43071eaaee419
+4          /* mock stand-ins for the Oracle and network-share tables the script reads */
+5          data IC_CLNXT.Z_DIM_POL_MIG_CNTRL;
+6            length LEGACY_POL_NO PC_POL_NO $12 SOURCE_SYSTEM MIG_PROC_CD AWD_TASK_POL_IND $8 MIG_PROC_TXT $20;
+7            input POL_REN_CNTRL_ID LEGACY_ACCT_NO LEGACY_POL_NO $ LEGACY_POL_EFF_DT :datetime20. LEGACY_POL_EXP_DT :datetime20.
+8                  MIG_PROC_CD $ PC_ACCT_NO PC_POL_NO $ ETL_ADD_DTS :datetime20. SOURCE_SYSTEM $ MIG_UPDT_DTS :datetime20.
+9                  AWD_TASK_POL_IND $ BATCH_ID MIG_PROC_TXT $;
+10           format ETL_ADD_DTS MIG_UPDT_DTS datetime20.;
+11           datalines;
+16         ;
+17         run;
+
+NOTE: The data set IC_CLNXT.Z_DIM_POL_MIG_CNTRL has 4 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         data STATELOB.COMBINED_HVPCIO;
+19           length Policy $12 LOB $2 primary_state_cde $2;
+20           input Policy $ POL_EFFECTIVE_DT :date9. LOB $ primary_state_cde $;
+21           format POL_EFFECTIVE_DT date9.;
+22           datalines;
+26         ;
+27         run;
+
+NOTE: The data set STATELOB.COMBINED_HVPCIO has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+28
+29         /* libname IC_CLNXT and STATELOB are defined in autoexec.sas against the bundled mock tables */
+30         /* Mock mirgation tables,
+31         in this library the two ones are:
+32         - IC_CL.Z_DIM_POL_MIG_CNTRL
+33         - IC_CL.Z_FACT_POL_MIG_ERR_TRAN
+34         */
+35
+36         run;
+37
+38         proc sql;
+39         CREATE TABLE MAIN_TEST as
+40         SELECT
+41         	POL_REN_CNTRL_ID,
+42         	LEGACY_ACCT_NO,
+43         	LEGACY_POL_NO,
+44         	datepart(LEGACY_POL_EFF_DT) as LEGACY_POL_EFF_DT FORMAT=DATE9.,
+45         	datepart(LEGACY_POL_EXP_DT) as LEGACY_POL_EXP_DT FORMAT=DATE9.,
+46         	MIG_PROC_CD,
+47         	PC_ACCT_NO,
+48         	PC_POL_NO,
+49         	ETL_ADD_DTS,
+50         	SOURCE_SYSTEM,
+51         	MIG_UPDT_DTS,
+52         	AWD_TASK_POL_IND,
+53         	BATCH_ID,
+54         	MIG_PROC_TXT
+55         FROM IC_CLNXT.Z_DIM_POL_MIG_CNTRL
+56         ORDER BY POL_REN_CNTRL_ID;
+NOTE: Table WORK.MAIN_TEST created, with 4 rows and 14 columns.
+57         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+58
+59
+60
+61         data MAIN_TEST;
+62         set MAIN_TEST;
+63         LEGACY_POL_NO = compress(LEGACY_POL_NO);
+64         PC_POL_NO = compress(PC_POL_NO);
+65         run;
+
+NOTE: There were 4 observations read from the data set WORK.MAIN_TEST.
+NOTE: The data set WORK.MAIN_TEST has 4 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+66
+67
+68         proc sql;
+69         CREATE TABLE MAIN_JOINED as
+70         SELECT
+71         	POL_REN_CNTRL_ID as POLICY_RENEWAL_CONTROL_ID,
+72         	LEGACY_ACCT_NO as SOURCE_ACCOUNT_NUMBER,
+73         	LEGACY_POL_NO,
+74         	LEGACY_POL_EFF_DT,
+75         	LEGACY_POL_EXP_DT as POL_EXPIR,
+76         	MIG_PROC_CD as MIG_PROCESS_CDE,
+77         	PC_ACCT_NO as CLT_ACCOUNT_NUMBER,
+78         	PC_POL_NO as CLT_POLICY_NUMBER,
+79         	ETL_ADD_DTS as INITIAL_L,
+80         	SOURCE_SYSTEM as SOURCE_SYSTEM_TXT,
+81         	MIG_UPDT_DTS as MIG_UPDT_TS,
+82         	AWD_TASK_POL_IND as AWD_TASK_PLCY_IND,
+83         	BATCH_ID,
+84         	LOB,
+85         	primary_state_cde as State,
+86         	MIG_PROC_TXT
+87         FROM MAIN_TEST left join STATELOB.COMBINED_HVPCIO
+88         on MAIN_TEST.LEGACY_POL_NO = COMBINED_HVPCIO.Policy and MAIN_TEST.LEGACY_POL_EFF_DT = COMBINED_HVPCIO.POL_EFFECTIVE_DT;
+NOTE: Table WORK.MAIN_JOINED created, with 4 rows and 16 columns.
+89         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+90
+91         data MAIN_JOINED;
+92         set MAIN_JOINED;
+93         SOURCE_POLICY_NUMBER = LEGACY_POL_NO;
+94         DROP LEGACY_POL_NO;
+95         DROP LEGACY_POL_EFF_DT;
+96         run;
+
+NOTE: There were 4 observations read from the data set WORK.MAIN_JOINED.
+NOTE: The data set WORK.MAIN_JOINED has 4 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+97
+98         proc sql;
+99         CREATE TABLE FINAL AS
+100        SELECT
+101        	POLICY_RENEWAL_CONTROL_ID,
+102        	SOURCE_ACCOUNT_NUMBER,
+103        	SOURCE_POLICY_NUMBER,
+104        	POL_EXPIR,
+105        	MIG_PROCESS_CDE,
+106        	CLT_ACCOUNT_NUMBER,
+107        	CLT_POLICY_NUMBER,
+108        	INITIAL_L,
+109        	SOURCE_SYSTEM_TXT,
+110        	MIG_UPDT_TS,
+111        	AWD_TASK_PLCY_IND,
+112        	BATCH_ID,
+113        	LOB,
+114        	State,
+115        	MIG_PROC_TXT
+116        FROM MAIN_JOINED;
+NOTE: Table WORK.FINAL created, with 4 rows and 15 columns.
+117        QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+118
+119        /* Add something here to export it */
+120
+121        proc sql;
+122        SELECT *
+123        FROM FINAL
+124        WHERE LOB = "BA";
+125        QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

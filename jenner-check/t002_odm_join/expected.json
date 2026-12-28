@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-28T05:06:22.422587Z",
+  "_captured_run_id": "r_32fec47c74614c93b7c539f0544d19b5",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.NEW created, with 1 rows",
+    "NOTE: Table WORK.ODM_JOINED created, with 3 rows and 17 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
