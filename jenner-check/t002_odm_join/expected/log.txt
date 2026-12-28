@@ -1,0 +1,117 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname IC_CLNXT "." ;
+NOTE: Libref IC_CLNXT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_32fec47c74614c93b7c539f0544d19b5
+3          /* mock stand-ins for FINAL (built by Mock Migration Data Code.sas) and the ODM table */
+4          data FINAL;
+5            length POLICY_RENEWAL_CONTROL_ID 8 SOURCE_ACCOUNT_NUMBER 8 SOURCE_POLICY_NUMBER $12 POL_EXPIR 8 MIG_PROCESS_CDE $8
+6                   CLT_ACCOUNT_NUMBER 8 CLT_POLICY_NUMBER $12 INITIAL_L 8 SOURCE_SYSTEM_TXT $8 MIG_UPDT_TS 8
+7                   AWD_TASK_PLCY_IND $8 BATCH_ID 8 LOB $2 State $2 MIG_PROC_TXT $20;
+8            format POL_EXPIR date9. INITIAL_L MIG_UPDT_TS datetime20.;
+9            input POLICY_RENEWAL_CONTROL_ID SOURCE_ACCOUNT_NUMBER SOURCE_POLICY_NUMBER $ POL_EXPIR :date9. MIG_PROCESS_CDE $
+10                 CLT_ACCOUNT_NUMBER CLT_POLICY_NUMBER $ INITIAL_L :datetime20. SOURCE_SYSTEM_TXT $ MIG_UPDT_TS :datetime20.
+11                 AWD_TASK_PLCY_IND $ BATCH_ID LOB $ State $ MIG_PROC_TXT $;
+12           datalines;
+16         ;
+17         run;
+
+NOTE: The data set WORK.FINAL has 3 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         data IC_CLNXT.Z_FACT_UW_USR_MSG_TRAN;
+19           length POL_NO $14 OUTCOME $10 USER_MSG $30;
+20           input POL_NO $ OUTCOME $ USER_MSG $;
+21           datalines;
+25         ;
+26         run;
+
+NOTE: The data set IC_CLNXT.Z_FACT_UW_USR_MSG_TRAN has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27
+28         /* Testing branches */
+29         proc sql;
+30         CREATE TABLE NEW AS
+31         SELECT *
+32         FROM FINAL
+33         WHERE LOB = "WC";
+NOTE: Table WORK.NEW created, with 1 rows and 15 columns.
+34         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+35
+36         /* Adding a comment here for gitHub testing */
+37
+38         /* More comments for branch */
+39
+40         /* ODM testing from 3/10/2020
+41         Table: Z_FACT_UW_USR_MSG_TRAN */
+42
+43         /* See email to Lindsey and Eric, don't think this table is right messages, and also couldn't get joined in many ways */
+44
+45         proc sql;
+46         CREATE TABLE ODM_ALL as
+47         SELECT *
+48         FROM IC_CLNXT.Z_FACT_UW_USR_MSG_TRAN;
+NOTE: Table WORK.ODM_ALL created, with 3 rows and 3 columns.
+49         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+50
+51         data ODM_ALL;
+52         set ODM_ALL;
+53         POL_NO = compress(POL_NO);
+54         run;
+
+NOTE: There were 3 observations read from the data set WORK.ODM_ALL.
+NOTE: The data set WORK.ODM_ALL has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+55
+56
+57         proc sql;
+58         CREATE TABLE ODM_JOINED as
+59         SELECT
+60         	POLICY_RENEWAL_CONTROL_ID,
+61         	SOURCE_ACCOUNT_NUMBER,
+62         	SOURCE_POLICY_NUMBER,
+63         	POL_EXPIR,
+64         	MIG_PROCESS_CDE,
+65         	CLT_ACCOUNT_NUMBER,
+66         	CLT_POLICY_NUMBER,
+67         	INITIAL_L,
+68         	SOURCE_SYSTEM_TXT,
+69         	MIG_UPDT_TS,
+70         	AWD_TASK_PLCY_IND,
+71         	BATCH_ID,
+72         	LOB,
+73         	State,
+74         	MIG_PROC_TXT,
+75         	OUTCOME,
+76         	USER_MSG
+77         FROM FINAL left join ODM_ALL
+78         ON FINAL.SOURCE_POLICY_NUMBER = ODM_ALL.POL_NO;
+NOTE: Table WORK.ODM_JOINED created, with 3 rows and 17 columns.
+79         QUIT;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+

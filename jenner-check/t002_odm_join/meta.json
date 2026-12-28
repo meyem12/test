@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_odm_join",
+  "source_file": "New Program Test.sas + ODM testing.sas",
+  "source_blob_sha": "c2dfb7036f6882d689b42900ebd0c2a308463225 17863ce9387d945d05ed69e64a34395061725ec7",
+  "source_commit": "f0891b36e1991947ba8383cab49faaefbd75bbdc",
+  "notes": "New Program Test.sas and ODM testing.sas concatenated verbatim; FINAL (normally built by the Mock Migration script) and the ODM table are mocked in autoexec.sas."
+}

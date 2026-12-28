@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_mock_migration",
+  "source_file": "Mock Migration Data Code.sas",
+  "source_blob_sha": "b5ca45e7ebdd09edc39422bd15cefe77efd87929",
+  "source_commit": "f0891b36e1991947ba8383cab49faaefbd75bbdc",
+  "notes": "Mock Migration: pulls the migration control table, trims policy numbers, left-joins state/LOB, builds FINAL and lists LOB BA. Oracle/network libnames replaced by 4-row mock tables in autoexec.sas; script.sas is the original minus its two libname lines."
+}

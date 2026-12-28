@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-28T05:06:13.920892Z",
+  "_captured_run_id": "r_349ae069721642d89ce43071eaaee419",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.MAIN_TEST created, with 4 rows",
+    "NOTE: Table WORK.MAIN_JOINED created, with 4 rows and 16 columns.",
+    "NOTE: Table WORK.FINAL created, with 4 rows and 15 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

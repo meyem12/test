@@ -1,0 +1,13 @@
+                                                   The Jenner System               05:06 Monday, December 28, 2026     1
+
+POLICY_RENEWAL_CONTROL_ID  SOURCE_ACCOUNT_NUMBER  SOURCE_POLICY_NUMBER  POL_EXPIR  MIG_PROCESS_CDE  CLT_ACCOUNT_NUMBER
+CLT_POLICY_NUMBER             INITIAL_L  SOURCE_SYSTEM_TXT           MIG_UPDT_TS  AWD_TASK_PLCY_IND  BATCH_ID  LOB
+State  MIG_PROC_TXT
+----------------------------------------------------------------------------------------------------------------------
+                        1                   1001  BA-100-1              01JAN2021  M1                             5001
+CL-1                 05MAR2020:10:00:00  LEGACY               06MAR2020:09:00:00  Y                        11  BA
+OH     Migrated
+
+                        3                   1003  BA-300-3              01MAR2021  M2                             5003
+CL-3                 05MAR2020:10:00:00  LEGACY               06MAR2020:09:00:00  N                        12  BA
+IN     Error
